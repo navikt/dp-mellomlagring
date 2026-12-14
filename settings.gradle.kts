@@ -10,7 +10,7 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         create("libs") {
-            from("no.nav.dagpenger:dp-version-catalog:20261211.363")
+            from("no.nav.dagpenger:dp-version-catalog:20261214.364")
         }
     }
 }
