@@ -45,7 +45,7 @@ dependencies {
     implementation(kotlin("stdlib"))
     implementation(platform(kotlin("bom")))
 
-    implementation(platform("com.google.cloud:libraries-bom:26.96.0"))
+    implementation(platform("com.google.cloud:libraries-bom:26.97.0"))
     implementation("com.google.cloud:google-cloud-storage")
 
     implementation(project(":openapi"))
