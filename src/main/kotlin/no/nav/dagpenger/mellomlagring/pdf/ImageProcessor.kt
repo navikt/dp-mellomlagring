@@ -5,7 +5,9 @@ import no.nav.dagpenger.io.Detect.isPdf
 import no.nav.dagpenger.io.Detect.isPng
 import no.nav.dagpenger.pdf.ImageConverter
 import no.nav.dagpenger.pdf.ImageScaler
+import no.nav.dagpenger.pdf.InvalidPDFDocument
 import no.nav.dagpenger.pdf.PDFDocument
+import no.nav.dagpenger.pdf.ValidPDFDocument
 import java.awt.Dimension
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -32,6 +34,9 @@ internal object ImageProcessor {
                 scaleImage(this, "png")
             }
             this.isPdf() -> {
+                PDFDocument.load(this).use {
+                    require(it is ValidPDFDocument) { "Ugyldig PDF: ${(it as InvalidPDFDocument).message()}" }
+                }
                 this
             }
             else -> {

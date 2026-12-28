@@ -2,6 +2,7 @@ package no.nav.dagpenger.mellomlagring.pdf
 
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.string.shouldContain
 import no.nav.dagpenger.mellomlagring.pdf.ImageProcessor.tilPdf
 import no.nav.dagpenger.mellomlagring.test.fileAsByteArray
 import org.junit.jupiter.api.Test
@@ -29,6 +30,16 @@ internal class ImageProcessorTest {
         shouldThrow<IllegalArgumentException> {
             "/test.txt".fileAsByteArray().tilPdf()
         }
+    }
+
+    @Test
+    fun `Ødelagt pdf gir IllegalArgumentException`() {
+        val ugyldigSidetre =
+            "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n[ 1 2 ]\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF"
+
+        shouldThrow<IllegalArgumentException> {
+            ugyldigSidetre.toByteArray().tilPdf()
+        }.message shouldContain "Ugyldig PDF"
     }
 
     @Test
