@@ -4,7 +4,6 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import no.nav.dagpenger.mellomlagring.lagring.Klump
 import no.nav.dagpenger.mellomlagring.lagring.KlumpInfo
 import no.nav.dagpenger.mellomlagring.monitoring.Metrics
-import no.nav.dagpenger.mellomlagring.pdf.ImageProcessor.tilPdf
 import no.nav.dagpenger.mellomlagring.vedlegg.Mediator
 import no.nav.dagpenger.mellomlagring.vedlegg.NotFoundException
 import no.nav.dagpenger.mellomlagring.vedlegg.VedleggUrn
@@ -26,8 +25,7 @@ internal class BundleMediator(
                     request.filer
                         .map { hent(VedleggUrn(it.namespaceSpecificString().toString()), eier) }
                         .map { it.getOrThrow().innhold }
-                        .map { it.tilPdf() }
-                        .reduce(ImageProcessor::mergePdf)
+                        .let(ImageProcessor::bundle)
 
                 mediator.lagre(
                     soknadsId = request.soknadId,

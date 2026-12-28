@@ -47,6 +47,22 @@ sealed class PDFDocument constructor(
                 load(os.toByteArray())
             }
         }
+
+        // Kildedokumentene må forbli åpne til resultatet er lagret, siden sidene deler objekter.
+        fun mergeAll(documents: List<PDFDocument>): PDFDocument {
+            require(documents.isNotEmpty() && documents.all { it is ValidPDFDocument }) {
+                "All documents in this non empty list must be valid PDF documents"
+            }
+
+            val destination = PDDocument()
+            return try {
+                PDFMergerUtility().let { merger -> documents.forEach { merger.appendDocument(destination, it.document) } }
+                ValidPDFDocument(destination)
+            } catch (e: Exception) {
+                destination.close()
+                throw e
+            }
+        }
     }
 
     fun numberOfPages(): Int = this.document.numberOfPages
