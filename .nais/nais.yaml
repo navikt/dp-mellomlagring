@@ -30,7 +30,7 @@ spec:
       memory: 4Gi
     requests:
       cpu: 50m
-      memory: 1042Mi
+      memory: 1024Mi
   envFrom:
     - secret: dp-mellomlagring-config
   ingresses:

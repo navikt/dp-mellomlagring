@@ -22,9 +22,8 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/gradle-build-action@v3
-        with:
-          arguments: --configuration-cache build
+      - uses: gradle/actions/setup-gradle@v6.5.0
+      - run: ./gradlew --configuration-cache build installDist
 
       - uses: nais/docker-build-push@v1
         name: docker-build-push

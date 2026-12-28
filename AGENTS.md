@@ -11,12 +11,13 @@ database eller Kafka — kun HTTP-API mot GCS.
 - Kotlin (JVM toolchain 25), Ktor (CIO-engine)
 - Google Cloud Storage + Google Tink (kryptering) + GCP KMS
 - ClamAV (antivirus-skanning av opplastede filer)
-- Gradle multi-modul (rot + `openapi`-submodul)
+- Gradle multi-modul (rot + `openapi`- og `image-utils`-submoduler). Docker-image bygges fra
+  `installDist` (`build/install/*/lib`), ikke fat-jar.
 
 ## Build & Test Commands
 
 ```bash
-./gradlew build                                                       # Bygg
+./gradlew build installDist                                           # Bygg (installDist brukes av Dockerfile)
 ./gradlew test                                                        # Kjør alle tester
 ./gradlew test --tests "no.nav.dagpenger.mellomlagring.vedlegg.MediatorTest"  # Kjør én testklasse
 docker-compose up                                                     # Start fake-gcs-server lokalt (port 50000)
@@ -42,6 +43,9 @@ docker-compose up                                                     # Start fa
   header) og `tokenX` (bruker-OBO, eier fra `pid`-claim).
 - **`Config.kt`** — miljø bestemmes av `NAIS_CLUSTER_NAME`. Ekte KMS-kryptering i dev/prod,
   lokal AES128-nøkkel i `LOCAL`.
+- **`image-utils`-modulen** — egen Gradle-submodul (`io`, `pdf`, `image`) med filtype-deteksjon,
+  PDF-håndtering/vannmerking (PDFBox 3) og bildeskalering/-konvertering. Brukes av `pdf/ImageProcessor`
+  og filvalidering i hovedappen.
 - **`openapi`-modulen** — egen Gradle-submodul som eier `mellomlagring-api.yaml`, servert via
   `swaggerUI` på `/openapi`.
 

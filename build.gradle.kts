@@ -3,9 +3,8 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    kotlin("jvm") version "2.5.0"
+    kotlin("jvm") version libs.versions.kotlin.get()
     id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
-    alias(libs.plugins.shadow.jar)
     application
 }
 
@@ -42,6 +41,11 @@ tasks.withType<Test> {
 }
 
 dependencies {
+    val ktorVersion = libs.versions.ktor.get()
+    val junitVersion = libs.versions.junit.get()
+    val zerocodeVersion = "1.4.6"
+    val dpBibliotekerVersion = "2026.11.12-12.16.6c115ef19241"
+
     implementation(kotlin("stdlib"))
     implementation(platform(kotlin("bom")))
 
@@ -59,10 +63,10 @@ dependencies {
     implementation(libs.ktor.server.metrics.micrometer)
 
     implementation(project(":image-utils"))
-    implementation("no.nav.dagpenger:ktor-client-metrics:2026.11.12-12.16.6c115ef19241")
+    implementation("no.nav.dagpenger:ktor-client-metrics:$dpBibliotekerVersion")
 
     implementation("io.micrometer:micrometer-registry-prometheus:1.18.1")
-    implementation("io.ktor:ktor-server-swagger:${libs.versions.ktor.get()}")
+    implementation("io.ktor:ktor-server-swagger:$ktorVersion")
 
     implementation("com.google.crypto.tink:tink:1.24.0")
     implementation("com.google.crypto.tink:tink-gcpkms:1.12.0")
@@ -77,21 +81,19 @@ dependencies {
     testImplementation(libs.mock.oauth2.server)
     testImplementation(libs.testcontainer)
 
-    val junitVersion = libs.versions.junit.get()
     testImplementation("org.junit.jupiter:junit-jupiter-api:$junitVersion")
     testImplementation("org.junit.jupiter:junit-jupiter-params:$junitVersion")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:$junitVersion")
 
     testImplementation(libs.kotest.assertions.core)
 
-    val ktorVersion = libs.versions.ktor.get()
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
     testImplementation("io.ktor:ktor-client-mock:$ktorVersion")
 
     testImplementation(libs.mockk)
 
-    testImplementation("org.jsmart:zerocode-tdd:1.4.6")
-    testImplementation("org.jsmart:zerocode-tdd-jupiter:1.4.6")
+    testImplementation("org.jsmart:zerocode-tdd:$zerocodeVersion")
+    testImplementation("org.jsmart:zerocode-tdd-jupiter:$zerocodeVersion")
 
     testImplementation("org.skyscreamer:jsonassert:1.5.3")
 

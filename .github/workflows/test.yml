@@ -16,6 +16,5 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/gradle-build-action@v3
-        with:
-          arguments: --configuration-cache test
+      - uses: gradle/actions/setup-gradle@v6.5.0
+      - run: ./gradlew --configuration-cache test

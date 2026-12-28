@@ -5,7 +5,7 @@ Storage, med per-bruker feltnivå-kryptering via Google Tink og GCP KMS.
 
 ## Build, test og lint
 
-- Bygg: `./gradlew build`
+- Bygg: `./gradlew build installDist` (Dockerfile kopierer `build/install/*/lib`, ikke fat-jar)
 - Kjør alle tester: `./gradlew test`
 - Kjør én testklasse: `./gradlew test --tests "no.nav.dagpenger.mellomlagring.vedlegg.MediatorTest"`
 - Kjør én testmetode: `./gradlew test --tests "no.nav.dagpenger.mellomlagring.vedlegg.MediatorTest.should lagre vedlegg"`
@@ -40,6 +40,9 @@ Ktor-app (CIO-engine, port 8080) satt sammen i `App.kt` → `mellomLagring(media
 - **`Config.kt`** – miljø bestemmes av `NAIS_CLUSTER_NAME` (`dev-gcp`/`prod-gcp`/ellers `LOCAL`).
   `Crypto.aead` bruker envelope-kryptering mot en GCP KMS-nøkkel i prod/dev (se `docs/encryption.md`
   for manuelt KMS-oppsett per prosjekt), og en ren lokal AES128-nøkkel i `LOCAL`.
+- **`image-utils`-modulen** – separat Gradle-submodul (`io`, `pdf`, `image`): filtype-deteksjon,
+  PDF-håndtering/vannmerking (PDFBox 3) og bildeskalering/-konvertering. Brukes av `ImageProcessor`
+  og filvalidering i hovedappen.
 - **`openapi`-modulen** – separat Gradle-submodul (`java-library`) som eier
   `mellomlagring-api.yaml`; serveres via `swaggerUI` på `/openapi` i hovedappen.
 

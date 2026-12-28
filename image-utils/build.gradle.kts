@@ -26,8 +26,10 @@ tasks.withType<Test> {
 }
 
 dependencies {
-    implementation("org.apache.pdfbox:preflight:3.0.8")
-    implementation("org.apache.pdfbox:pdfbox:3.0.8")
+    val pdfboxVersion = "3.0.8"
+
+    implementation("org.apache.pdfbox:preflight:$pdfboxVersion")
+    implementation("org.apache.pdfbox:pdfbox:$pdfboxVersion")
     implementation("org.apache.tika:tika-core:4.3.0")
     implementation("org.imgscalr:imgscalr-lib:4.2")
     runtimeOnly("javax.activation:activation:1.1.1")
