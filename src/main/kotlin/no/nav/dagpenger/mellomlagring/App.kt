@@ -27,6 +27,7 @@ import no.nav.dagpenger.mellomlagring.av.clamAv
 import no.nav.dagpenger.mellomlagring.lagring.S3Store
 import no.nav.dagpenger.mellomlagring.monitoring.metrics
 import no.nav.dagpenger.mellomlagring.pdf.BundleMediator
+import no.nav.dagpenger.mellomlagring.pdf.ImageProcessor
 import no.nav.dagpenger.mellomlagring.pdf.pdfApi
 import no.nav.dagpenger.mellomlagring.vedlegg.AntiVirusValidering
 import no.nav.dagpenger.mellomlagring.vedlegg.FiltypeValidering
@@ -41,10 +42,13 @@ import org.slf4j.event.Level
 import java.util.UUID
 
 private val logger = KotlinLogging.logger { }
-private val sikkerlogg = KotlinLogging.logger("tjenestekall")
 
 fun main() {
-    sikkerlogg.info { "Starter mellomlagring..." }
+    logger.info { "Starter mellomlagring..." }
+    logger.info {
+        "Maks heap ${Runtime.getRuntime().maxMemory().tilMiB()} MiB, " +
+            "maks samlet input per bundle ${ImageProcessor.MAKS_INPUT_BYTES.tilMiB()} MiB"
+    }
     val mediator =
         MediatorImpl(
             store = S3Store(),
@@ -53,6 +57,8 @@ fun main() {
         )
     embeddedServer(CIO, port = 8080, module = mellomLagring(mediator)).start(wait = true)
 }
+
+private fun Long.tilMiB() = this / (1024 * 1024)
 
 internal fun mellomLagring(mediator: Mediator): Application.() -> Unit =
     {

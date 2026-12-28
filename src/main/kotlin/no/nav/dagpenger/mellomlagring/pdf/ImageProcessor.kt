@@ -15,7 +15,7 @@ internal object ImageProcessor {
     // Parsede dokumenter, sammenslått dokument og resultat ligger i minnet samtidig, og flere
     // bundlinger kan kjøre parallelt. Budsjettet utledes derfor av heapen JVM-en faktisk har fått.
     private const val HEAP_ANDEL_PER_BUNDLE = 8
-    private val MAKS_INPUT_BYTES = Runtime.getRuntime().maxMemory() / HEAP_ANDEL_PER_BUNDLE
+    val MAKS_INPUT_BYTES = Runtime.getRuntime().maxMemory() / HEAP_ANDEL_PER_BUNDLE
 
     fun bundle(
         filer: List<ByteArray>,
