@@ -36,6 +36,11 @@
         <appender-ref ref="team-logs"/>
     </logger>
 
+    <!-- Én WARN per duplikat ID ved sammenslåing av taggede PDF-er kan bli hundrevis per bundle -->
+    <logger name="org.apache.pdfbox.multipdf.PDFMergerUtility" level="ERROR"/>
+    <!-- Lenient reparasjon av skjeve xref-indekser i opplastede PDF-er; kan ikke handles på -->
+    <logger name="org.apache.pdfbox.pdfparser.COSParser" level="ERROR"/>
+
     <root level="INFO">
         <appender-ref ref="STDOUT_JSON"/>
     </root>
