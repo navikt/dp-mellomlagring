@@ -7,13 +7,24 @@ import no.nav.dagpenger.pdf.ImageConverter
 import no.nav.dagpenger.pdf.ImageScaler
 import no.nav.dagpenger.pdf.InvalidPDFDocument
 import no.nav.dagpenger.pdf.PDFDocument
-import no.nav.dagpenger.pdf.ValidPDFDocument
 import java.awt.Dimension
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 
 internal object ImageProcessor {
-    fun bundle(filer: List<ByteArray>): ByteArray {
+    // Parsede dokumenter, sammenslått dokument og resultat ligger i minnet samtidig, og flere
+    // bundlinger kan kjøre parallelt. Budsjettet utledes derfor av heapen JVM-en faktisk har fått.
+    private const val HEAP_ANDEL_PER_BUNDLE = 8
+    private val MAKS_INPUT_BYTES = Runtime.getRuntime().maxMemory() / HEAP_ANDEL_PER_BUNDLE
+
+    fun bundle(
+        filer: List<ByteArray>,
+        maksInputBytes: Long = MAKS_INPUT_BYTES,
+    ): ByteArray {
+        val totalt = filer.sumOf { it.size.toLong() }
+        require(totalt <= maksInputBytes) {
+            "Vedleggene er for store til å bundles samlet ($totalt bytes, maks $maksInputBytes)"
+        }
         val dokumenter = mutableListOf<PDFDocument>()
         return try {
             filer.mapTo(dokumenter) { it.tilPdf() }
@@ -35,7 +46,11 @@ internal object ImageProcessor {
             this.isPdf() -> PDFDocument.load(this)
             else -> throw IllegalArgumentException("ukjent format")
         }.also {
-            require(it is ValidPDFDocument) { "Ugyldig PDF: ${(it as InvalidPDFDocument).message()}" }
+            if (it is InvalidPDFDocument) {
+                val feil = it.message()
+                it.close()
+                throw IllegalArgumentException("Ugyldig PDF: $feil")
+            }
         }
 
     private fun scaleImage(

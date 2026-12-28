@@ -36,6 +36,16 @@ internal class ImageProcessorTest {
     }
 
     @Test
+    fun `For store vedlegg avvises før parsing`() {
+        val pdf = "/Arbeidsforhold.pdf".fileAsByteArray()
+
+        shouldThrow<IllegalArgumentException> {
+            ImageProcessor.bundle(listOf(pdf, pdf), maksInputBytes = pdf.size.toLong())
+        }.message shouldContain "for store"
+        ImageProcessor.bundle(listOf(pdf, pdf), maksInputBytes = pdf.size * 2L).isNotEmpty() shouldBe true
+    }
+
+    @Test
     fun `Ødelagt pdf gir IllegalArgumentException`() {
         val ugyldigSidetre =
             "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n[ 1 2 ]\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF"
